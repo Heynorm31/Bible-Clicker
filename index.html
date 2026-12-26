@@ -1,1 +1,1112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bible Clicker</title>
 
+  <!-- Configuration Web App iOS & Icône -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bible Clicker" />
+  <meta name="theme-color" content="#1c120c" />
+  <link rel="apple-touch-icon" href="icon.jpeg" />
+  <link rel="icon" type="image/jpeg" href="icon.jpeg" />
+
+  <style>
+    :root {
+      --leather-dark: #1c120c;
+      --leather-card: #2c1e16;
+      --leather-cover: #522a18;
+      --leather-btn: #3e2b20;
+      --gold-accent: #d4af37;
+      --parchment: #f5e6c8;
+      --parchment-lit: #faf2de;
+      --crimson: #a81c1c;
+      --muted-text: #c3ac87;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--leather-dark);
+      color: var(--parchment);
+      font-family: Georgia, "Times New Roman", serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--gold-accent);
+      margin: 4px 0 0;
+    }
+
+    /* Cartes */
+    .card {
+      background: var(--leather-card);
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    /* Bannière livre */
+    .book-banner {
+      height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .book-name {
+      font-size: 19px;
+      font-weight: bold;
+      color: var(--gold-accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .book-progress {
+      font-size: 13px;
+      color: var(--muted-text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Statistiques */
+    .stats-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      color: var(--parchment);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-row.highlight .stat-value {
+      font-size: clamp(13px, 4.2vw, 17px);
+      font-weight: bold;
+    }
+
+    .stat-row.gold .stat-label,
+    .stat-row.gold .stat-value {
+      color: var(--gold-accent);
+      font-weight: bold;
+    }
+
+    /* Bible 3D Interactive */
+    .bible-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    .bible-stage {
+      position: relative;
+      width: 300px;
+      height: 186px;
+      background: var(--leather-cover);
+      border: 3px solid var(--gold-accent);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      perspective: 900px;
+      transition: transform 0.08s ease;
+    }
+
+    .bible-stage:active {
+      transform: scale(0.97);
+    }
+
+    .pages-wrap {
+      display: flex;
+      width: 276px;
+      height: 166px;
+    }
+
+    .page-base {
+      width: 138px;
+      height: 166px;
+      padding: 12px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .page-left {
+      background: linear-gradient(to right, #ecdebe, var(--parchment-lit), #d6c2a0);
+    }
+
+    .page-right {
+      background: linear-gradient(to right, #d6c2a0, var(--parchment-lit), #ecdebe);
+    }
+
+    .page-header {
+      font-size: 9px;
+      font-weight: bold;
+      color: #876230;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-line {
+      height: 3px;
+      border-radius: 1px;
+      background: rgba(110, 85, 55, 0.28);
+    }
+
+    .ribbon {
+      position: absolute;
+      width: 6px;
+      height: 192px;
+      background: var(--crimson);
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .flipping-page {
+      position: absolute;
+      width: 138px;
+      height: 166px;
+      left: 50%;
+      top: 7px;
+      background: var(--parchment-lit);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transform-origin: left center;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      animation: flipPage 0.36s ease-in-out forwards;
+    }
+
+    @keyframes flipPage {
+      0% { transform: rotateY(0deg); background: var(--parchment-lit); }
+      50% { background: #e6d6b6; }
+      100% { transform: rotateY(-180deg); background: #e6d6b6; }
+    }
+
+    .floating-pop {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--gold-accent);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatUp 0.62s ease-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate(var(--tx), 0); opacity: 1; }
+      100% { transform: translate(var(--tx), -58px); opacity: 0; }
+    }
+
+    .bible-hint {
+      font-size: 12px;
+      color: var(--muted-text);
+    }
+
+    /* Bouton Chambre des Multiplicateurs */
+    .chamber-btn {
+      width: 100%;
+      background: var(--leather-card);
+      border: 1.5px solid rgba(212, 175, 55, 0.6);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .chamber-btn.ready {
+      border: 2.5px solid var(--gold-accent);
+    }
+
+    .chamber-icon {
+      font-size: 24px;
+      color: var(--gold-accent);
+    }
+
+    .chamber-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chamber-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--gold-accent);
+    }
+
+    .chamber-sub {
+      font-size: 12px;
+      color: rgba(245, 230, 200, 0.85);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-ready {
+      background: var(--gold-accent);
+      color: var(--leather-dark);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .chevron {
+      color: var(--gold-accent);
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* Améliorations */
+    .section-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--gold-accent);
+      margin: 4px 0 0;
+    }
+
+    .upgrades-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .upgrade-btn {
+      width: 100%;
+      background: rgba(44, 30, 22, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .upgrade-btn.affordable {
+      background: var(--leather-btn);
+      border: 1.5px solid var(--gold-accent);
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    .upgrade-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .upgrade-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .upgrade-name {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--parchment);
+    }
+
+    .upgrade-lvl {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--gold-accent);
+      background: rgba(28, 18, 12, 0.7);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .upgrade-bonus {
+      font-size: 12px;
+      color: var(--muted-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upgrade-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .upgrade-cost {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--muted-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upgrade-btn.affordable .upgrade-cost {
+      color: var(--gold-accent);
+    }
+
+    .upgrade-subcost {
+      font-size: 11px;
+      color: var(--muted-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer Reset */
+    .reset-btn {
+      background: none;
+      border: none;
+      color: rgba(195, 172, 135, 0.75);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 12px;
+      cursor: pointer;
+      align-self: center;
+    }
+
+    .reset-btn.confirm {
+      color: #ff4d4d;
+      font-weight: bold;
+    }
+
+    /* Modales */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      background: var(--leather-dark);
+      border-top: 2px solid var(--gold-accent);
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: bold;
+      color: var(--gold-accent);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--parchment);
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .action-primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      background: var(--leather-btn);
+      color: var(--muted-text);
+      cursor: not-allowed;
+    }
+
+    .action-primary-btn.enabled {
+      background: var(--gold-accent);
+      color: var(--leather-dark);
+      cursor: pointer;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      max-height: 36vh;
+      overflow-y: auto;
+      padding-bottom: 8px;
+    }
+
+    .book-chip {
+      background: var(--leather-card);
+      color: var(--muted-text);
+      font-size: 12px;
+      padding: 6px;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .book-chip.sealed {
+      background: var(--gold-accent);
+      color: var(--leather-dark);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <h1 class="app-title">Bible Clicker</h1>
+
+    <!-- Bannière du livre lu -->
+    <div class="card book-banner">
+      <div class="book-name" id="currentBookName">Genèse</div>
+      <div class="book-progress" id="currentBookProgress">Page 1 / 67 — Bible : p. 1 / 1 600</div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="card stats-card">
+      <div class="stat-row highlight">
+        <span class="stat-label">Pages disponibles</span>
+        <span class="stat-value" id="statAvailablePages">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Puissance</span>
+        <span class="stat-value" id="statPower">+1 pages / clic</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Auto-clic</span>
+        <span class="stat-value" id="statAuto">0 clics / s</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Bibles disponibles</span>
+        <span class="stat-value" id="statAvailBibles">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Bibles lues (manche / vie)</span>
+        <span class="stat-value" id="statRunLifeBibles">0 / 0</span>
+      </div>
+      <div class="stat-row gold">
+        <span class="stat-label">Multiplicateur actif</span>
+        <span class="stat-value" id="statMultiplier">×1</span>
+      </div>
+    </div>
+
+    <!-- Bible 3D Interactive -->
+    <div class="bible-section">
+      <div class="bible-stage" id="bibleStage">
+        <div class="pages-wrap">
+          <div class="page-base page-left">
+            <div class="page-header">SAINTE BIBLE</div>
+            <div class="page-line"></div><div class="page-line"></div>
+            <div class="page-line"></div><div class="page-line"></div>
+            <div class="page-line"></div><div class="page-line"></div>
+            <div class="page-line"></div><div class="page-line"></div>
+          </div>
+          <div class="page-base page-right">
+            <div class="page-header" id="bibleRightTitle">GENÈSE</div>
+            <div class="page-line"></div><div class="page-line"></div>
+            <div class="page-line"></div><div class="page-line"></div>
+            <div class="page-line"></div><div class="page-line"></div>
+            <div class="page-line"></div><div class="page-line"></div>
+          </div>
+        </div>
+        <div class="ribbon"></div>
+      </div>
+      <div class="bible-hint">Touche la Bible pour tourner la page</div>
+    </div>
+
+    <!-- Bouton Chambre des Multiplicateurs -->
+    <button class="chamber-btn" id="openChamberBtn">
+      <div class="chamber-icon">📖</div>
+      <div class="chamber-info">
+        <div class="chamber-title">Chambre des Multiplicateurs</div>
+        <div class="chamber-sub" id="chamberSub">0 / 66 livres scellés • ×1</div>
+      </div>
+      <div id="chamberBadge"><span class="chevron">›</span></div>
+    </button>
+
+    <!-- Améliorations -->
+    <div class="section-title">Améliorations</div>
+    <div class="upgrades-list" id="upgradesList"></div>
+
+    <!-- Pied de page Reset -->
+    <button class="reset-btn" id="resetBtn">Réinitialiser la partie</button>
+  </div>
+
+  <!-- Modale : Chambre des Multiplicateurs -->
+  <div class="modal-overlay" id="chamberModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">📖 Chambre des Multiplicateurs</div>
+        <button class="close-btn" id="closeChamberBtn">Fermer</button>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <div style="font-size:18px;font-weight:bold;color:var(--gold-accent);margin-bottom:6px;" id="modalMultText">Multiplicateur actuel : ×1</div>
+        <div style="font-size:13px;line-height:1.4;">Chaque livre scellé redémarre tes pages et tes 10 améliorations, mais multiplie définitivement tous tes gains par 10.</div>
+      </div>
+
+      <div class="card" id="nextSealCard" style="text-align:center;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:17px;font-weight:bold;color:var(--gold-accent);" id="nextSealName">Prochain livre : Genèse</div>
+        <div style="font-size:14px;" id="nextSealReq">Requis (manche) : 100 millions Bibles</div>
+        <div style="font-size:13px;color:var(--muted-text);" id="nextSealCur">Actuel (manche) : 0 Bibles</div>
+        <div style="font-size:14px;font-weight:bold;color:var(--gold-accent);" id="nextSealNewMult">Nouveau multiplicateur : ×10</div>
+        <button class="action-primary-btn" id="sealBookBtn">Sceller Genèse (×10)</button>
+      </div>
+
+      <div class="books-grid" id="booksGrid"></div>
+    </div>
+  </div>
+
+  <!-- Modale : Gains hors-ligne -->
+  <div class="modal-overlay" id="offlineModal">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:36px;">📖</div>
+      <div class="modal-title">Lecture pendant ton absence</div>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:14px;color:var(--muted-text);" id="offlineDuration">Absence comptabilisée : 0 s</div>
+        <div style="font-size:22px;font-weight:bold;color:var(--parchment);" id="offlinePages">+0 pages</div>
+        <div style="font-size:14px;color:var(--gold-accent);" id="offlineBibles"></div>
+      </div>
+      <button class="action-primary-btn enabled" id="closeOfflineBtn">Continuer la lecture</button>
+    </div>
+  </div>
+
+  <script>
+    const PAGES_PER_BIBLE = 1600;
+    const MAX_OFFLINE_SECONDS = 86400; // 24 heures
+    const SAVE_KEY = "bibleClickerWebV1";
+
+    // Catalogue des 66 livres (nouvelle nomenclature)
+    const RAW_BOOKS = [
+      ["Genèse", 50], ["Exode", 40], ["Lévitique", 27], ["Nombres", 36], ["Deutéronome", 34],
+      ["Josué", 24], ["Juges", 21], ["Ruth", 4], ["1 Samuel", 31], ["2 Samuel", 24],
+      ["1 Rois", 22], ["2 Rois", 25], ["1 Chroniques", 29], ["2 Chroniques", 36], ["Esdras", 10],
+      ["Néhémie", 13], ["Esther", 10], ["Job", 42], ["Psaumes", 150], ["Proverbes", 31],
+      ["Ecclésiaste", 12], ["Chant de Salomon", 8], ["Isaïe", 66], ["Jérémie", 52], ["Lamentations", 5],
+      ["Ézéchiel", 48], ["Daniel", 12], ["Osée", 14], ["Joël", 3], ["Amos", 9],
+      ["Abdias", 1], ["Jonas", 4], ["Michée", 7], ["Nahoum", 3], ["Habacuc", 3],
+      ["Sophonie", 3], ["Aggée", 2], ["Zacharie", 14], ["Malachie", 4],
+      ["Matthieu", 28], ["Marc", 16], ["Luc", 24], ["Jean", 21], ["Actes", 28],
+      ["Romains", 16], ["1 Corinthiens", 16], ["2 Corinthiens", 13], ["Galates", 6], ["Éphésiens", 6],
+      ["Philippiens", 4], ["Colossiens", 4], ["1 Thessaloniciens", 5], ["2 Thessaloniciens", 3], ["1 Timothée", 6],
+      ["2 Timothée", 4], ["Tite", 3], ["Philémon", 1], ["Hébreux", 13], ["Jacques", 5],
+      ["1 Pierre", 5], ["2 Pierre", 3], ["1 Jean", 5], ["2 Jean", 1], ["3 Jean", 1],
+      ["Jude", 1], ["Révélation", 22]
+    ];
+
+    // Répartition exacte sur 1 600 pages (méthode au plus fort reste)
+    const BOOKS = (() => {
+      const totalChapters = RAW_BOOKS.reduce((acc, b) => acc + b[1], 0);
+      const allocs = RAW_BOOKS.map((item, i) => {
+        const exact = (item[1] * PAGES_PER_BIBLE) / totalChapters;
+        const base = Math.max(1, Math.floor(exact));
+        return { index: i, base, remainder: exact - Math.floor(exact) };
+      });
+      const sum = allocs.reduce((acc, a) => acc + a.base, 0);
+      const diff = PAGES_PER_BIBLE - sum;
+      if (diff > 0) {
+        const sorted = [...allocs].sort((a, b) => b.remainder - a.remainder);
+        for (let k = 0; k < diff; k++) allocs[sorted[k].index].base += 1;
+      }
+      return RAW_BOOKS.map((item, i) => ({
+        id: i, name: item[0], chapters: item[1], pages: allocs[i].base
+      }));
+    })();
+
+    const UPGRADES = [
+      { id: 0, name: "Lecteur",                baseCostPages: 100,                       isBibleCost: false, isAutoClick: false, bonusPerLevel: 1,       costMultiplier: 1.25 },
+      { id: 1, name: "Étudiant",               baseCostPages: 1000,                      isBibleCost: false, isAutoClick: false, bonusPerLevel: 10,      costMultiplier: 1.25 },
+      { id: 2, name: "Connaisseur",            baseCostPages: 10000,                     isBibleCost: false, isAutoClick: true,  bonusPerLevel: 1,       costMultiplier: 1.50 },
+      { id: 3, name: "Enseignant",             baseCostPages: 100000,                    isBibleCost: false, isAutoClick: false, bonusPerLevel: 25,      costMultiplier: 1.25 },
+      { id: 4, name: "Exégète",                baseCostPages: 100 * PAGES_PER_BIBLE,     isBibleCost: true,  isAutoClick: false, bonusPerLevel: 125,     costMultiplier: 1.25 },
+      { id: 5, name: "Copiste",                baseCostPages: 1000 * PAGES_PER_BIBLE,    isBibleCost: true,  isAutoClick: false, bonusPerLevel: 625,     costMultiplier: 1.25 },
+      { id: 6, name: "Imprimeur",              baseCostPages: 10000 * PAGES_PER_BIBLE,   isBibleCost: true,  isAutoClick: false, bonusPerLevel: 3125,    costMultiplier: 1.25 },
+      { id: 7, name: "Bibliothécaire",         baseCostPages: 100000 * PAGES_PER_BIBLE,  isBibleCost: true,  isAutoClick: false, bonusPerLevel: 15625,   costMultiplier: 1.25 },
+      { id: 8, name: "Gardien de la vérité",   baseCostPages: 1000000 * PAGES_PER_BIBLE, isBibleCost: true,  isAutoClick: false, bonusPerLevel: 78125,   costMultiplier: 1.25 },
+      { id: 9, name: "Héritier des promesses", baseCostPages: 10000000 * PAGES_PER_BIBLE,isBibleCost: true,  isAutoClick: false, bonusPerLevel: 390625,  costMultiplier: 1.25 }
+    ];
+
+    // Échelle longue française
+    const LONG_SCALE = [
+      [1e120, "vigintillion"], [1e117, "novemdécilliard"], [1e114, "novemdécillion"],
+      [1e111, "octodécilliard"], [1e108, "octodécillion"], [1e105, "septendécilliard"],
+      [1e102, "septendécillion"], [1e99, "sexdécilliard"], [1e96, "sexdécillion"],
+      [1e93, "quindécilliard"], [1e90, "quindécillion"], [1e87, "quattuordécilliard"],
+      [1e84, "quattuordécillion"], [1e81, "trédécilliard"], [1e78, "trédécillion"],
+      [1e75, "duodécilliard"], [1e72, "duodécillion"], [1e69, "undécilliard"],
+      [1e66, "undécillion"], [1e63, "décilliard"], [1e60, "décillion"],
+      [1e57, "nonilliard"], [1e54, "nonillion"], [1e51, "octilliard"],
+      [1e48, "octillion"], [1e45, "septilliard"], [1e42, "septillion"],
+      [1e39, "sextilliard"], [1e36, "sextillion"], [1e33, "quintilliard"],
+      [1e30, "quintillion"], [1e27, "quadrilliard"], [1e24, "quadrillion"],
+      [1e21, "trilliard"], [1e18, "trillion"], [1e15, "billiard"],
+      [1e12, "billion"], [1e9, "milliard"], [1e6, "million"]
+    ];
+
+    const intFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+    const decFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+
+    function formatNumber(val) {
+      if (!Number.isFinite(val) || Number.isNaN(val)) return "∞";
+      const v = Math.max(0, Math.floor(val));
+      if (v < 1e6) return intFmt.format(v);
+      for (const [threshold, name] of LONG_SCALE) {
+        if (v >= threshold) {
+          const scaled = v / threshold;
+          const plural = scaled >= 2 ? "s" : "";
+          return `${decFmt.format(scaled)} ${name}${plural}`;
+        }
+      }
+      const exp = Math.floor(Math.log10(v));
+      const mantissa = v / Math.pow(10, exp);
+      return `${decFmt.format(mantissa)} × 10^${exp}`;
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.floor(seconds);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${h} h ${m} min`;
+      if (m > 0) return `${m} min ${sec} s`;
+      return `${sec} s`;
+    }
+
+    // État du jeu
+    function defaultState() {
+      return {
+        availablePages: 0,
+        runPages: 0,
+        lifetimePages: 0,
+        visualPageCursor: 0,
+        levels: Array(10).fill(0),
+        sealedBooks: 0,
+        lastSaved: Date.now() / 1000
+      };
+    }
+
+    let state = defaultState();
+    let confirmReset = false;
+    let confirmSeal = false;
+    let activeFlips = 0;
+    let activePops = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...defaultState(), ...parsed };
+        if (!Array.isArray(state.levels) || state.levels.length !== 10) {
+          state.levels = Array(10).fill(0);
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      state.lastSaved = Date.now() / 1000;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Calculs
+    function prestigeMultiplier() { return Math.pow(10, state.sealedBooks); }
+    function basePagesPerClick() {
+      let total = 1;
+      for (const u of UPGRADES) {
+        if (!u.isAutoClick) total += state.levels[u.id] * u.bonusPerLevel;
+      }
+      return total;
+    }
+    function pagesPerClick() { return basePagesPerClick() * prestigeMultiplier(); }
+    function autoClicksPerSec() { return state.levels[2] * UPGRADES[2].bonusPerLevel; }
+    function pagesPerSec() { return autoClicksPerSec() * pagesPerClick(); }
+    function availableBibles() { return Math.floor(state.availablePages / PAGES_PER_BIBLE); }
+    function runBibles() { return Math.floor(state.runPages / PAGES_PER_BIBLE); }
+    function lifetimeBibles() { return Math.floor(state.lifetimePages / PAGES_PER_BIBLE); }
+    function nextSealBook() { return state.sealedBooks < BOOKS.length ? BOOKS[state.sealedBooks] : null; }
+    function nextSealThresholdBibles() { return 1e8 * Math.pow(12.5, state.sealedBooks); }
+    function canSealNextBook() { return nextSealBook() !== null && runBibles() >= nextSealThresholdBibles(); }
+    function costPages(u) { return Math.ceil(u.baseCostPages * Math.pow(u.costMultiplier, state.levels[u.id])); }
+
+    function currentBookPosition() {
+      const pInBible = Math.floor(state.visualPageCursor) % PAGES_PER_BIBLE;
+      let acc = 0;
+      for (const b of BOOKS) {
+        if (pInBible < acc + b.pages) {
+          return { book: b, pageInBook: (pInBible - acc) + 1, pageInBible: pInBible + 1 };
+        }
+        acc += b.pages;
+      }
+      return { book: BOOKS[0], pageInBook: 1, pageInBible: 1 };
+    }
+
+    function advanceVisualCursor(gain) {
+      const step = gain < 1e9 ? (gain % PAGES_PER_BIBLE) : 17;
+      state.visualPageCursor = (state.visualPageCursor + Math.max(1, step)) % PAGES_PER_BIBLE;
+    }
+
+    // Animations Bible
+    const bibleStage = document.getElementById("bibleStage");
+
+    function triggerFlip() {
+      if (activeFlips >= 6) return;
+      activeFlips++;
+      const el = document.createElement("div");
+      el.className = "flipping-page";
+      el.innerHTML = "<div class='page-line'></div>".repeat(8);
+      bibleStage.appendChild(el);
+      setTimeout(() => { el.remove(); activeFlips--; }, 380);
+    }
+
+    function triggerPop(text) {
+      if (activePops >= 8) return;
+      activePops++;
+      const el = document.createElement("div");
+      el.className = "floating-pop";
+      const offset = (Math.random() * 72 - 36).toFixed(0);
+      el.style.setProperty("--tx", `calc(-50% + ${offset}px)`);
+      el.textContent = text;
+      bibleStage.appendChild(el);
+      setTimeout(() => { el.remove(); activePops--; }, 640);
+    }
+
+    // Actions
+    function tapBible() {
+      const gain = pagesPerClick();
+      state.availablePages += gain;
+      state.runPages += gain;
+      state.lifetimePages += gain;
+      advanceVisualCursor(gain);
+      triggerFlip();
+      triggerPop("+" + formatNumber(gain));
+      render();
+    }
+
+    function buyUpgrade(id) {
+      const u = UPGRADES[id];
+      const cost = costPages(u);
+      if (state.availablePages < cost) return;
+      state.availablePages -= cost;
+      state.levels[id] += 1;
+      saveState();
+      render();
+    }
+
+    function sealNextBook() {
+      if (!canSealNextBook()) return;
+      state.sealedBooks += 1;
+      state.availablePages = 0;
+      state.runPages = 0;
+      state.visualPageCursor = 0;
+      state.levels = Array(10).fill(0);
+      saveState();
+      render();
+      renderChamberModal();
+    }
+
+    function checkOfflineGains() {
+      if (autoClicksPerSec() <= 0) {
+        state.lastSaved = Date.now() / 1000;
+        return;
+      }
+      const now = Date.now() / 1000;
+      const elapsed = now - state.lastSaved;
+      if (elapsed < 10) return;
+
+      const capped = Math.min(elapsed, MAX_OFFLINE_SECONDS);
+      const earnedPages = capped * pagesPerSec();
+      if (earnedPages < 1) return;
+
+      state.availablePages += earnedPages;
+      state.runPages += earnedPages;
+      state.lifetimePages += earnedPages;
+      advanceVisualCursor(earnedPages);
+      state.lastSaved = now;
+      saveState();
+
+      document.getElementById("offlineDuration").textContent = "Absence comptabilisée : " + formatDuration(capped);
+      document.getElementById("offlinePages").textContent = "+" + formatNumber(earnedPages) + " pages";
+      const bibles = Math.floor(earnedPages / PAGES_PER_BIBLE);
+      document.getElementById("offlineBibles").textContent = bibles >= 1 ? `(${formatNumber(bibles)} Bibles complétées)` : "";
+      document.getElementById("offlineModal").classList.add("open");
+    }
+
+    // Rendu de l'interface
+    const upgradesListEl = document.getElementById("upgradesList");
+
+    function buildUpgradesDOM() {
+      upgradesListEl.innerHTML = "";
+      for (const u of UPGRADES) {
+        const btn = document.createElement("button");
+        btn.className = "upgrade-btn";
+        btn.id = `upg-${u.id}`;
+        btn.onclick = () => buyUpgrade(u.id);
+        btn.innerHTML = `
+          <div class="upgrade-left">
+            <div class="upgrade-name-row">
+              <span class="upgrade-name">${u.id + 1}. ${u.name}</span>
+              <span class="upgrade-lvl" id="upg-lvl-${u.id}">Niv. 0</span>
+            </div>
+            <div class="upgrade-bonus" id="upg-bonus-${u.id}"></div>
+          </div>
+          <div class="upgrade-right">
+            <div class="upgrade-cost" id="upg-cost-${u.id}"></div>
+            <div class="upgrade-subcost" id="upg-subcost-${u.id}"></div>
+          </div>
+        `;
+        upgradesListEl.appendChild(btn);
+      }
+    }
+
+    function render() {
+      const pos = currentBookPosition();
+      document.getElementById("currentBookName").textContent = pos.book.name;
+      document.getElementById("currentBookProgress").textContent =
+        `Page ${pos.pageInBook} / ${pos.book.pages} — Bible : p. ${pos.pageInBible} / 1\u00A0600`;
+      document.getElementById("bibleRightTitle").textContent = pos.book.name.toUpperCase();
+
+      document.getElementById("statAvailablePages").textContent = formatNumber(state.availablePages);
+      document.getElementById("statPower").textContent = `+${formatNumber(pagesPerClick())} pages / clic`;
+      document.getElementById("statAuto").textContent = `${formatNumber(autoClicksPerSec())} clics / s`;
+      document.getElementById("statAvailBibles").textContent = formatNumber(availableBibles());
+      document.getElementById("statRunLifeBibles").textContent = `${formatNumber(runBibles())} / ${formatNumber(lifetimeBibles())}`;
+      document.getElementById("statMultiplier").textContent = `×${formatNumber(prestigeMultiplier())}`;
+
+      const chamberBtn = document.getElementById("openChamberBtn");
+      document.getElementById("chamberSub").textContent =
+        `${state.sealedBooks} / 66 livres scellés • ×${formatNumber(prestigeMultiplier())}`;
+      if (canSealNextBook()) {
+        chamberBtn.classList.add("ready");
+        document.getElementById("chamberBadge").innerHTML = `<span class="badge-ready">PRÊT</span>`;
+      } else {
+        chamberBtn.classList.remove("ready");
+        document.getElementById("chamberBadge").innerHTML = `<span class="chevron">›</span>`;
+      }
+
+      const mult = prestigeMultiplier();
+      for (const u of UPGRADES) {
+        const costP = costPages(u);
+        const affordable = state.availablePages >= costP;
+        const btn = document.getElementById(`upg-${u.id}`);
+        btn.classList.toggle("affordable", affordable);
+        btn.disabled = !affordable;
+        document.getElementById(`upg-lvl-${u.id}`).textContent = `Niv. ${state.levels[u.id]}`;
+        document.getElementById(`upg-bonus-${u.id}`).textContent = u.isAutoClick
+          ? `+${formatNumber(u.bonusPerLevel)} auto-clic / s`
+          : `+${formatNumber(u.bonusPerLevel * mult)} pages / clic`;
+
+        if (u.isBibleCost) {
+          document.getElementById(`upg-cost-${u.id}`).textContent = `${formatNumber(costP / PAGES_PER_BIBLE)} Bibles`;
+          document.getElementById(`upg-subcost-${u.id}`).textContent = `(${formatNumber(costP)} p.)`;
+        } else {
+          document.getElementById(`upg-cost-${u.id}`).textContent = `${formatNumber(costP)} p.`;
+          document.getElementById(`upg-subcost-${u.id}`).textContent = "";
+        }
+      }
+    }
+
+    function renderChamberModal() {
+      document.getElementById("modalMultText").textContent = `Multiplicateur actuel : ×${formatNumber(prestigeMultiplier())}`;
+      const next = nextSealBook();
+      const card = document.getElementById("nextSealCard");
+      const sealBtn = document.getElementById("sealBookBtn");
+
+      if (next) {
+        document.getElementById("nextSealName").textContent = `Prochain livre : ${next.name}`;
+        document.getElementById("nextSealReq").textContent = `Requis (manche) : ${formatNumber(nextSealThresholdBibles())} Bibles`;
+        document.getElementById("nextSealCur").textContent = `Actuel (manche) : ${formatNumber(runBibles())} Bibles`;
+        document.getElementById("nextSealNewMult").textContent = `Nouveau multiplicateur : ×${formatNumber(prestigeMultiplier() * 10)}`;
+        const ready = canSealNextBook();
+        sealBtn.classList.toggle("enabled", ready);
+        sealBtn.disabled = !ready;
+        sealBtn.textContent = confirmSeal ? `Confirmer le scellement de ${next.name}` : `Sceller ${next.name} (×10)`;
+      } else {
+        card.innerHTML = `<div style="font-size:16px;font-weight:bold;color:var(--gold-accent);">Les 66 livres de la Bible ont tous été scellés !</div>`;
+      }
+
+      const grid = document.getElementById("booksGrid");
+      grid.innerHTML = "";
+      for (const b of BOOKS) {
+        const chip = document.createElement("div");
+        chip.className = "book-chip" + (b.id < state.sealedBooks ? " sealed" : "");
+        chip.textContent = b.name;
+        grid.appendChild(chip);
+      }
+    }
+
+    // Événements
+    bibleStage.addEventListener("click", tapBible);
+
+    document.getElementById("openChamberBtn").addEventListener("click", () => {
+      confirmSeal = false;
+      renderChamberModal();
+      document.getElementById("chamberModal").classList.add("open");
+    });
+
+    document.getElementById("closeChamberBtn").addEventListener("click", () => {
+      document.getElementById("chamberModal").classList.remove("open");
+    });
+
+    document.getElementById("sealBookBtn").addEventListener("click", () => {
+      if (!canSealNextBook()) return;
+      if (confirmSeal) {
+        confirmSeal = false;
+        sealNextBook();
+      } else {
+        confirmSeal = true;
+        renderChamberModal();
+        setTimeout(() => { confirmSeal = false; renderChamberModal(); }, 4000);
+      }
+    });
+
+    document.getElementById("closeOfflineBtn").addEventListener("click", () => {
+      document.getElementById("offlineModal").classList.remove("open");
+    });
+
+    const resetBtn = document.getElementById("resetBtn");
+    resetBtn.addEventListener("click", () => {
+      if (confirmReset) {
+        state = defaultState();
+        saveState();
+        confirmReset = false;
+        resetBtn.classList.remove("confirm");
+        resetBtn.textContent = "Réinitialiser la partie";
+        render();
+      } else {
+        confirmReset = true;
+        resetBtn.classList.add("confirm");
+        resetBtn.textContent = "Toucher à nouveau pour tout effacer";
+        setTimeout(() => {
+          confirmReset = false;
+          resetBtn.classList.remove("confirm");
+          resetBtn.textContent = "Réinitialiser la partie";
+        }, 4000);
+      }
+    });
+
+    // Boucle de jeu (5 ticks par seconde)
+    let tickCount = 0;
+    setInterval(() => {
+      if (autoClicksPerSec() > 0) {
+        const gain = pagesPerSec() / 5;
+        state.availablePages += gain;
+        state.runPages += gain;
+        state.lifetimePages += gain;
+        advanceVisualCursor(gain);
+        render();
+        tickCount++;
+        if (tickCount >= 5) {
+          tickCount = 0;
+          triggerFlip();
+          saveState();
+        }
+      } else {
+        tickCount++;
+        if (tickCount >= 25) {
+          tickCount = 0;
+          saveState();
+        }
+      }
+    }, 200);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveState();
+      else { checkOfflineGains(); render(); }
+    });
+
+    // Démarrage
+    loadState();
+    buildUpgradesDOM();
+    checkOfflineGains();
+    render();
+  </script>
+</body>
+</html>
