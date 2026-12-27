@@ -442,14 +442,23 @@
     }
 
     /* Modales */
+    body.modal-open {
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      left: 0;
+      right: 0;
+    }
+
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: var(--leather-dark);
       display: none;
       justify-content: center;
-      align-items: flex-end;
+      align-items: stretch;
       z-index: 100;
+      overscroll-behavior: contain;
     }
 
     .modal-overlay.open {
@@ -459,15 +468,16 @@
     .modal-sheet {
       width: 100%;
       max-width: 540px;
-      max-height: 90vh;
+      height: 100%;
+      max-height: 100dvh;
       background: var(--leather-dark);
-      border-top: 2px solid var(--gold-accent);
-      border-radius: 18px 18px 0 0;
-      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 14px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     .modal-header {
@@ -1030,14 +1040,30 @@
     // Événements
     bibleStage.addEventListener("click", tapBible);
 
+    let savedScrollY = 0;
+
+    function lockBodyScroll() {
+      savedScrollY = window.scrollY;
+      document.body.style.top = `-${savedScrollY}px`;
+      document.body.classList.add("modal-open");
+    }
+
+    function unlockBodyScroll() {
+      document.body.classList.remove("modal-open");
+      document.body.style.top = "";
+      window.scrollTo(0, savedScrollY);
+    }
+
     document.getElementById("openChamberBtn").addEventListener("click", () => {
       confirmSeal = false;
       renderChamberModal();
+      lockBodyScroll();
       document.getElementById("chamberModal").classList.add("open");
     });
 
     document.getElementById("closeChamberBtn").addEventListener("click", () => {
       document.getElementById("chamberModal").classList.remove("open");
+      unlockBodyScroll();
     });
 
     document.getElementById("sealBookBtn").addEventListener("click", () => {
