@@ -1006,6 +1006,13 @@
           document.getElementById(`upg-subcost-${u.id}`).textContent = "";
         }
       }
+            if (document.getElementById("chamberModal").classList.contains("open") && nextSealBook()) {
+        document.getElementById("nextSealCur").textContent = `Actuel (manche) : ${formatNumber(runBibles())} Bibles`;
+        const sealBtn = document.getElementById("sealBookBtn");
+        const ready = canSealNextBook();
+        sealBtn.classList.toggle("enabled", ready);
+        sealBtn.disabled = !ready;
+      }
     }
 
     function renderChamberModal() {
